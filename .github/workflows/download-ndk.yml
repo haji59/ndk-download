@@ -64,11 +64,21 @@ jobs:
           cd gradle-download
           gradle dependencies --configuration runtimeClasspath
 
-      - name: Zip Gradle modules cache
+            - name: Find and Zip Gradle cache
         shell: pwsh
         run: |
+          $cache = Get-ChildItem C:\Users -Directory -Recurse -Filter "modules-2" -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -like "*\.gradle\caches\modules-2" } |
+            Select-Object -First 1
+
+          if (-not $cache) {
+            throw "Gradle modules-2 cache not found"
+          }
+
+          Write-Host "Found cache: $($cache.FullName)"
+
           Compress-Archive `
-            -Path "$env:USERPROFILE\.gradle\caches\modules-2" `
+            -Path $cache.FullName `
             -DestinationPath "$env:GITHUB_WORKSPACE\gradle-modules-cache.zip"
 
       - name: Upload cache
