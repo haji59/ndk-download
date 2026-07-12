@@ -6,15 +6,20 @@ on:
 jobs:
   download:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Download Build Tools
+      - name: Install Android Build Tools 35
         run: |
-          wget -O build-tools.zip https://dl.google.com/android/repository/build-tools_r35-windows.zip
-          ls -lh build-tools.zip
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "build-tools;35.0.0"
+
+      - name: Create ZIP
+        run: |
+          cd "$ANDROID_HOME/build-tools"
+          zip -r "$GITHUB_WORKSPACE/build-tools-35.0.0.zip" "35.0.0"
 
       - name: Upload Build Tools
         uses: actions/upload-artifact@v4
         with:
-          name: android-build-tools-35
-          path: build-tools.zip
+          name: android-build-tools-35.0.0
+          path: build-tools-35.0.0.zip
           compression-level: 0
