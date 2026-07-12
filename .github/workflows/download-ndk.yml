@@ -1,4 +1,4 @@
-name: Download Windows CMake 3.22.1
+name: Download AndroidX Gradle Dependencies
 
 on:
   workflow_dispatch:
@@ -8,19 +8,72 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - name: Install CMake 3.22.1
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Create temporary Gradle project
         shell: pwsh
         run: |
-          & "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat" "cmake;3.22.1"
+          New-Item -ItemType Directory -Force gradle-download | Out-Null
 
-      - name: Create ZIP
+          @'
+          plugins {
+              id 'java'
+          }
+
+          repositories {
+              google()
+              mavenCentral()
+          }
+
+          dependencies {
+              implementation 'androidx.datastore:datastore:1.1.7'
+              implementation 'androidx.datastore:datastore-preferences:1.1.7'
+              implementation 'androidx.preference:preference:1.2.1'
+              implementation 'androidx.lifecycle:lifecycle-common:2.7.0'
+              implementation 'androidx.lifecycle:lifecycle-common-java8:2.7.0'
+              implementation 'androidx.lifecycle:lifecycle-process:2.7.0'
+              implementation 'androidx.lifecycle:lifecycle-runtime:2.7.0'
+              implementation 'androidx.fragment:fragment:1.7.1'
+              implementation 'androidx.annotation:annotation:1.8.1'
+              implementation 'androidx.tracing:tracing:1.2.0'
+              implementation 'androidx.core:core:1.13.1'
+              implementation 'androidx.window:window-java:1.2.0'
+              implementation 'androidx.exifinterface:exifinterface:1.4.1'
+          }
+          '@ | Set-Content gradle-download\build.gradle
+
+          @'
+          rootProject.name = 'gradle-download'
+          '@ | Set-Content gradle-download\settings.gradle
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Download dependencies
         shell: pwsh
         run: |
-          Compress-Archive -Path "$env:ANDROID_HOME\cmake\3.22.1" -DestinationPath "$env:GITHUB_WORKSPACE\cmake-3.22.1-windows.zip"
+          cd gradle-download
+          gradle dependencies --configuration runtimeClasspath
 
-      - name: Upload CMake
+      - name: Zip Gradle modules cache
+        shell: pwsh
+        run: |
+          Compress-Archive `
+            -Path "$env:USERPROFILE\.gradle\caches\modules-2" `
+            -DestinationPath "$env:GITHUB_WORKSPACE\gradle-modules-cache.zip"
+
+      - name: Upload cache
         uses: actions/upload-artifact@v4
         with:
-          name: cmake-3.22.1-windows
-          path: cmake-3.22.1-windows.zip
+          name: gradle-modules-cache
+          path: gradle-modules-cache.zip
           compression-level: 0
