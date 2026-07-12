@@ -1,0 +1,20 @@
+name: Download Android NDK r27
+
+on:
+  workflow_dispatch:
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download NDK
+        run: |
+          wget -O android-ndk-r27-windows.zip https://dl.google.com/android/repository/android-ndk-r27-windows.zip
+          sha1sum android-ndk-r27-windows.zip
+
+      - name: Upload NDK
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-ndk-r27-windows
+          path: android-ndk-r27-windows.zip
+          compression-level: 0
