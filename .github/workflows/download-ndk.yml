@@ -1,4 +1,4 @@
-name: Download Windows Android Platform 36
+name: Download Windows CMake 3.22.1
 
 on:
   workflow_dispatch:
@@ -8,19 +8,19 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - name: Install Android Platform 36
+      - name: Install CMake 3.22.1
         shell: pwsh
         run: |
-          & "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat" "platforms;android-36"
+          & "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat" "cmake;3.22.1"
 
       - name: Create ZIP
         shell: pwsh
         run: |
-          Compress-Archive -Path "$env:ANDROID_HOME\platforms\android-36" -DestinationPath "$env:GITHUB_WORKSPACE\android-platform-36-windows.zip"
+          Compress-Archive -Path "$env:ANDROID_HOME\cmake\3.22.1" -DestinationPath "$env:GITHUB_WORKSPACE\cmake-3.22.1-windows.zip"
 
-      - name: Upload Platform
+      - name: Upload CMake
         uses: actions/upload-artifact@v4
         with:
-          name: android-platform-36-windows
-          path: android-platform-36-windows.zip
+          name: cmake-3.22.1-windows
+          path: cmake-3.22.1-windows.zip
           compression-level: 0
