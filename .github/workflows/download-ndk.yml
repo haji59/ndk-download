@@ -1,4 +1,4 @@
-name: Download Windows Build Tools 35
+name: Download Windows Android Platform 36
 
 on:
   workflow_dispatch:
@@ -8,19 +8,19 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - name: Install Android Build Tools 35
+      - name: Install Android Platform 36
         shell: pwsh
         run: |
-          & "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat" "build-tools;35.0.0"
+          & "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat" "platforms;android-36"
 
       - name: Create ZIP
         shell: pwsh
         run: |
-          Compress-Archive -Path "$env:ANDROID_HOME\build-tools\35.0.0" -DestinationPath "$env:GITHUB_WORKSPACE\build-tools-35.0.0-windows.zip"
+          Compress-Archive -Path "$env:ANDROID_HOME\platforms\android-36" -DestinationPath "$env:GITHUB_WORKSPACE\android-platform-36-windows.zip"
 
-      - name: Upload Windows Build Tools
+      - name: Upload Platform
         uses: actions/upload-artifact@v4
         with:
-          name: android-build-tools-35.0.0-windows
-          path: build-tools-35.0.0-windows.zip
+          name: android-platform-36-windows
+          path: android-platform-36-windows.zip
           compression-level: 0
